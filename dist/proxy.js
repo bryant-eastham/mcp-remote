@@ -10,7 +10,7 @@ import {
   mcpProxy,
   parseCommandLineArgs,
   setupSignalHandlers
-} from "./chunk-S3SPALFY.js";
+} from "./chunk-INF6KSVB.js";
 
 // src/proxy.ts
 import { EventEmitter } from "events";

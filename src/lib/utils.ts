@@ -436,6 +436,13 @@ export async function connectToRemoteServer(
         requestInit: { headers },
       })
 
+  // In http-only mode the server doesn't support the GET SSE notification stream.
+  // The MCP SDK unconditionally opens one after notifications/initialized (202), so we
+  // patch _startOrAuthSse to a no-op to avoid the resulting 4xx errors and log noise.
+  if (transportStrategy === 'http-only' && !sseTransport) {
+    ;(transport as any)._startOrAuthSse = () => Promise.resolve()
+  }
+
   try {
     debugLog('Attempting to connect to remote server', { sseTransport })
 
@@ -452,6 +459,9 @@ export async function connectToRemoteServer(
         // out if we're actually talking to an HTTP server or not.
         debugLog('Creating test transport for HTTP-only connection test')
         const testTransport = new StreamableHTTPClientTransport(url, { authProvider, requestInit: { headers } })
+        if (transportStrategy === 'http-only') {
+          ;(testTransport as any)._startOrAuthSse = () => Promise.resolve()
+        }
         const testClient = new Client({ name: 'mcp-remote-fallback-test', version: '0.0.0' }, { capabilities: {} })
         await testClient.connect(testTransport)
       }

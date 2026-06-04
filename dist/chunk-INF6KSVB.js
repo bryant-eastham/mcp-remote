@@ -20506,6 +20506,10 @@ async function connectToRemoteServer(client, serverUrl, authProvider, headers, a
     authProvider,
     requestInit: { headers }
   });
+  if (transportStrategy === "http-only" && !sseTransport) {
+    ;
+    transport._startOrAuthSse = () => Promise.resolve();
+  }
   try {
     debugLog("Attempting to connect to remote server", { sseTransport });
     if (client) {
@@ -20517,6 +20521,10 @@ async function connectToRemoteServer(client, serverUrl, authProvider, headers, a
       if (!sseTransport) {
         debugLog("Creating test transport for HTTP-only connection test");
         const testTransport = new StreamableHTTPClientTransport(url2, { authProvider, requestInit: { headers } });
+        if (transportStrategy === "http-only") {
+          ;
+          testTransport._startOrAuthSse = () => Promise.resolve();
+        }
         const testClient = new Client({ name: "mcp-remote-fallback-test", version: "0.0.0" }, { capabilities: {} });
         await testClient.connect(testTransport);
       }
